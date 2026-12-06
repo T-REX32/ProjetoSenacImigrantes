@@ -16,11 +16,14 @@ import controle.seguranca.PermissaoUsuario;
 import modelo.dao.dominio.CampoDominio;
 import modelo.dao.dominio.ModuloDominio;
 import modelo.dao.gestao.GestaoDAO;
+import modelo.dao.revisao.RevisaoDAO;
+import modelo.dao.revisao.RevisaoDAOImpl;
 
 @WebServlet(urlPatterns = {"/gestao", "/gestao/*"})
 public class GestaoServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private final GestaoDAO dao = new GestaoDAO();
+    private final RevisaoDAO revisoes = new RevisaoDAOImpl();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -47,8 +50,11 @@ public class GestaoServlet extends HttpServlet {
         try {
             if ("editar".equals(acao)) {
                 long registroId = id(request);
-                if (!PermissaoUsuario.podeEditarModulo(perfilUsuario, codigo, registroId)) {
-                    response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                if (!PermissaoUsuario.podeEditarModulo(perfilUsuario, codigo, registroId)
+                        || conteudoBloqueado(perfilUsuario, codigo, registroId,
+                                ((Number) usuario.get("id")).longValue())) {
+                    response.sendError(HttpServletResponse.SC_FORBIDDEN,
+                            "Somente o autor edita, e apenas enquanto o conteúdo está em rascunho.");
                     return;
                 }
                 Map<String, Object> registro = dao.recuperar(modulo, registroId);
@@ -103,8 +109,11 @@ public class GestaoServlet extends HttpServlet {
             if ("salvar".equals(acao)) {
                 long registroId = idOpcional(request);
                 if (!PermissaoUsuario.podeEditarModulo(perfilUsuario, codigo, registroId)
-                        || ("usuarios".equals(codigo) && registroId == 0)) {
-                    response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                        || ("usuarios".equals(codigo) && registroId == 0)
+                        || conteudoBloqueado(perfilUsuario, codigo, registroId,
+                                ((Number) usuario.get("id")).longValue())) {
+                    response.sendError(HttpServletResponse.SC_FORBIDDEN,
+                            "Somente o autor edita, e apenas enquanto o conteúdo está em rascunho.");
                     return;
                 }
                 Map<String, String> valores = new LinkedHashMap<>();
@@ -112,9 +121,24 @@ public class GestaoServlet extends HttpServlet {
                     valores.put(campo.getNome(), request.getParameter(campo.getNome()));
                 }
                 long usuarioId = ((Number) usuario.get("id")).longValue();
-                if (registroId == 0 && "PROFESSOR_VOLUNTARIO".equals(perfilUsuario)
-                        && "aulas".equals(codigo)) {
+                if ("PROFESSOR_VOLUNTARIO".equals(perfilUsuario) && "aulas".equals(codigo)) {
                     valores.put("professor_voluntario_id", String.valueOf(usuarioId));
+                }
+                if ("aulas".equals(codigo) && (valores.get("vagas_total") == null
+                        || valores.get("vagas_total").trim().isEmpty())) {
+                    valores.put("vagas_total", "0");
+                }
+                String tipoConteudo = tipoConteudo(codigo);
+                boolean professor = PermissaoUsuario.ehProfessor(perfilUsuario);
+                if (tipoConteudo != null && professor) {
+                    // Professores nunca publicam direto: a publicação só acontece em /revisao, após revisão de outro formado.
+                    valores.put("TRILHA".equals(tipoConteudo) ? "publicada" : "disponivel", "false");
+                    if ("AULA".equals(tipoConteudo)) {
+                        if ("PROFESSOR_FORMADO".equals(perfilUsuario)) {
+                            valores.put("professor_voluntario_id", "");
+                        }
+                        revisoes.validarEncontro(registroId, valores.get("horario_id"), valores.get("vagas_total"), usuarioId);
+                    }
                 }
                 if (registroId == 0 && "REPRESENTANTE".equals(perfilUsuario)
                         && "salas".equals(codigo)) {
@@ -130,7 +154,13 @@ public class GestaoServlet extends HttpServlet {
                                 parseId(valores.get("sala_id")))) {
                     throw new IllegalArgumentException("Selecione uma sala disponibilizada pela sua instituição.");
                 }
-                dao.salvar(modulo, registroId, valores);
+                long salvoId = dao.salvar(modulo, registroId, valores);
+                if (tipoConteudo != null) {
+                    if (registroId == 0 && professor) {
+                        revisoes.definirAutorInicial(tipoConteudo, salvoId, usuarioId);
+                    }
+                    revisoes.alinharStatus(tipoConteudo, salvoId);
+                }
             } else if ("excluir".equals(acao)) {
                 if ("usuarios".equals(codigo)) {
                     response.sendError(HttpServletResponse.SC_FORBIDDEN);
@@ -210,9 +240,7 @@ public class GestaoServlet extends HttpServlet {
                     (String) usuario.get("perfil"), modulo.getCodigo(), 0)
                     && !"usuarios".equals(modulo.getCodigo()));
             request.setAttribute("podeEditarRegistros",
-                    "ADMINISTRADOR".equals(usuario.get("perfil"))
-                            || ("PROFESSOR_FORMADO".equals(usuario.get("perfil"))
-                                && "trilhas".equals(modulo.getCodigo())));
+                    "ADMINISTRADOR".equals(usuario.get("perfil")));
             request.setAttribute("podeExcluir",
                     "ADMINISTRADOR".equals(usuario.get("perfil"))
                             && !"usuarios".equals(modulo.getCodigo()));
@@ -233,6 +261,24 @@ public class GestaoServlet extends HttpServlet {
             throws SQLException {
         return dao.listar(modulo, (String) usuario.get("perfil"),
                 ((Number) usuario.get("id")).longValue());
+    }
+
+    private String tipoConteudo(String codigo) {
+        if ("trilhas".equals(codigo)) {
+            return "TRILHA";
+        }
+        return "aulas".equals(codigo) ? "AULA" : null;
+    }
+
+    /** Professor só edita o que criou e somente em RASCUNHO. Administrador não tem essa restrição. */
+    private boolean conteudoBloqueado(String perfil, String codigo, long registroId, long usuarioId)
+            throws SQLException {
+        String tipo = tipoConteudo(codigo);
+        if (tipo == null || registroId == 0 || "ADMINISTRADOR".equals(perfil)) {
+            return false;
+        }
+        return !(revisoes.ehAutor(tipo, registroId, usuarioId)
+                && "RASCUNHO".equals(revisoes.statusAtual(tipo, registroId)));
     }
 
     private long parseId(String valor) {

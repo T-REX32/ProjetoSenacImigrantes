@@ -39,7 +39,10 @@ public final class PermissaoUsuario {
         if ("ADMINISTRADOR".equals(perfil)) {
             return true;
         }
-        if ("PROFESSOR_FORMADO".equals(perfil) && "trilhas".equals(modulo)) {
+        if ("PROFESSOR_FORMADO".equals(perfil) && ("trilhas".equals(modulo) || "aulas".equals(modulo))) {
+            return true;
+        }
+        if ("PROFESSOR_VOLUNTARIO".equals(perfil) && "aulas".equals(modulo)) {
             return true;
         }
         if ("IMIGRANTE".equals(perfil) && "inscricoes".equals(modulo)) {
@@ -52,13 +55,41 @@ public final class PermissaoUsuario {
         return "ADMINISTRADOR".equals(perfil) || "PROFESSOR_FORMADO".equals(perfil);
     }
 
+    /**
+     * Lista antiga (/listar) mostra TODAS as aulas, inclusive rascunhos. Agora só o administrador a usa;
+     * imigrantes usam /aulas-presenciais e /minha-trilha, professores usam /revisao.
+     */
     public static boolean podeAcessarAulas(String perfil) {
-        return "ADMINISTRADOR".equals(perfil) || "PROFESSOR_FORMADO".equals(perfil)
-                || "PROFESSOR_VOLUNTARIO".equals(perfil) || "IMIGRANTE".equals(perfil);
+        return "ADMINISTRADOR".equals(perfil);
     }
 
+    /** Fluxo antigo (/nova-aula, /editar-aula...): só administrador. Professores usam /gestao/aulas + /revisao. */
     public static boolean podeCriarAula(String perfil) {
-        return "ADMINISTRADOR".equals(perfil) || "PROFESSOR_VOLUNTARIO".equals(perfil);
+        return "ADMINISTRADOR".equals(perfil);
+    }
+
+    public static boolean ehProfessor(String perfil) {
+        return "PROFESSOR_FORMADO".equals(perfil) || "PROFESSOR_VOLUNTARIO".equals(perfil);
+    }
+
+    /** Telas novas. Caminhos que não estão na lista seguem as regras antigas do filtro. */
+    public static boolean podeAcessarRecurso(String perfil, String caminho) {
+        if ("/painel".equals(caminho)) {
+            return true;
+        }
+        if ("/minha-trilha".equals(caminho) || "/conquistas".equals(caminho)) {
+            return "IMIGRANTE".equals(perfil);
+        }
+        if ("/aulas-presenciais".equals(caminho)) {
+            return "IMIGRANTE".equals(perfil) || ehProfessor(perfil) || "ADMINISTRADOR".equals(perfil);
+        }
+        if ("/mensagens".equals(caminho) || "/feedback".equals(caminho)) {
+            return "IMIGRANTE".equals(perfil) || ehProfessor(perfil);
+        }
+        if ("/revisao".equals(caminho)) {
+            return ehProfessor(perfil);
+        }
+        return true;
     }
 
     public static boolean podeCriarConta(String perfil) {

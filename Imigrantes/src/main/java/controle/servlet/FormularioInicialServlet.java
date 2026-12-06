@@ -32,7 +32,7 @@ public class FormularioInicialServlet extends HttpServlet {
                 return;
             }
             if (Boolean.TRUE.equals(dados.get("formulario_preenchido"))) {
-                response.sendRedirect(request.getContextPath() + "/gestao");
+                response.sendRedirect(request.getContextPath() + "/painel");
                 return;
             }
             request.setAttribute("dados", dados);
@@ -56,7 +56,7 @@ public class FormularioInicialServlet extends HttpServlet {
                     request.getParameter("experiencia_profissional"),
                     request.getParameter("objetivo_profissional"));
             usuario.put("formularioPreenchido", Boolean.TRUE);
-            response.sendRedirect(request.getContextPath() + "/gestao?boasVindas=1");
+            response.sendRedirect(request.getContextPath() + "/painel?boasVindas=1");
         } catch (IllegalArgumentException e) {
             request.setAttribute("erro", e.getMessage());
             Map<String, Object> dados = new LinkedHashMap<>();

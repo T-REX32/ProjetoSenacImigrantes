@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Painel | Imigrantes</title>
     <link rel="preload" as="image" href="${pageContext.request.contextPath}/assets/images/comunidade-aprendizado.jpg">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/app.css?v=20261124-1">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/app.css?v=20261206-1">
 </head>
 <body>
     <header class="topbar">

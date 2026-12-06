@@ -35,3 +35,7 @@ Para testar os primeiros perfis de professor/voluntário e representante sem apr
 Após entrar, cada perfil vê apenas os módulos autorizados. Imigrantes respondem ao formulário inicial antes de acessar as trilhas e aulas publicadas. O perfil permite alterar nome e senha; CPF e e-mail não são editáveis, e a senha atual é exigida para trocar a senha. As alterações de nome e senha geram auditoria sem registrar valores de senha.
 
 O painel inclui os módulos existentes de trilhas, aulas, inscrições, avaliações, salas, horários, presenças e anúncios. A autorização e o fluxo de aprovação por perfil estão implementados; as demais regras de negócio (mensagens/notificações, tradução, emissão de declaração para voluntário, etc.) não fazem parte deste conjunto de telas ainda.
+
+## Integra (telas novas)
+
+As telas /painel, /minha-trilha, /aulas-presenciais, /conquistas, /mensagens, /feedback e /revisao exigem executar `database/upgrade-integra.sql` uma vez. Detalhes em [INTEGRA.md](./INTEGRA.md).

@@ -60,7 +60,7 @@ public class LoginServlet extends HttpServlet {
                     && !Boolean.TRUE.equals(usuario.get("formularioPreenchido"))) {
                 response.sendRedirect(request.getContextPath() + "/formulario-inicial");
             } else {
-                response.sendRedirect(request.getContextPath() + "/gestao");
+                response.sendRedirect(request.getContextPath() + "/painel");
             }
         } catch (SQLException e) {
             throw new ServletException("Nao foi possivel iniciar a sessao.", e);

@@ -1,0 +1,44 @@
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><c:out value="${tituloPagina}"/> | Integra</title>
+    <link rel="stylesheet" href="${ctx}/assets/css/integra.css?v=20261202">
+</head>
+<body class="integra">
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<div class="app">
+    <aside class="sidebar" id="menu-lateral" aria-label="Menu principal">
+        <a class="brand" href="${ctx}/painel"><span class="brand-mark" aria-hidden="true">I</span>Integra<b>.</b></a>
+        <nav class="menu">
+            <c:forEach var="item" items="${menu}">
+                <a href="${ctx}${item.caminho}" <c:if test="${item.chave == menuAtivo}">aria-current="page"</c:if>>
+                    <span class="ico ico-${item.icone}" aria-hidden="true"></span><c:out value="${item.rotulo}"/>
+                </a>
+            </c:forEach>
+        </nav>
+        <div class="side-bottom">
+            <c:if test="${not empty resumoLateral}">
+                <a class="rank-card" href="${ctx}/conquistas">
+                    <small>Nível ${resumoLateral.atual.nivel}</small>
+                    <strong><c:out value="${resumoLateral.atual.nome}"/></strong>
+                    <div class="meter" aria-hidden="true"><span style="width:${resumoLateral.percentualRank}%"></span></div>
+                    <small>${resumoLateral.pontos} pontos</small>
+                </a>
+            </c:if>
+            <div class="quem">
+                <span><c:out value="${sessionScope.usuarioLogado.nome}"/></span>
+                <form action="${ctx}/sair" method="post"><button class="btn sec peq" type="submit">Sair</button></form>
+            </div>
+        </div>
+    </aside>
+    <div class="main-col">
+        <header class="topbar">
+            <button class="btn sec peq menu-btn" type="button" data-menu-toggle aria-controls="menu-lateral" aria-expanded="false">Menu</button>
+            <h1><c:out value="${tituloPagina}"/></h1>
+        </header>
+        <main id="conteudo" class="content">
+            <c:if test="${not empty integraAviso}"><div class="notice ok" role="status" data-aviso-ok><c:out value="${integraAviso}"/></div></c:if>
+            <c:if test="${not empty integraErro}"><div class="notice err" role="alert"><c:out value="${integraErro}"/></div></c:if>

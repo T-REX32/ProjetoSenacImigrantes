@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${modulo.rotulo}"/> | Imigrantes</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/app.css?v=20261124-1">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/app.css?v=20261206-1">
 </head>
 <body>
     <header class="topbar">
@@ -59,7 +59,7 @@
                             <c:if test="${empty valores}">
                                 <c:set var="atual" value="${registro[campo.nome]}"/>
                             </c:if>
-                            <c:if test="${not (sessionScope.usuarioLogado.perfil == 'PROFESSOR_VOLUNTARIO' and campo.nome == 'professor_voluntario_id') and not (sessionScope.usuarioLogado.perfil == 'REPRESENTANTE' and campo.nome == 'representante_id') and not (sessionScope.usuarioLogado.perfil == 'IMIGRANTE' and (campo.nome == 'imigrante_id' or campo.nome == 'data_inscricao'))}">
+                            <c:if test="${not (sessionScope.usuarioLogado.perfil != 'ADMINISTRADOR' and (campo.nome == 'publicada' or campo.nome == 'disponivel')) and not (sessionScope.usuarioLogado.perfil == 'PROFESSOR_FORMADO' and campo.nome == 'professor_voluntario_id') and not (sessionScope.usuarioLogado.perfil == 'PROFESSOR_VOLUNTARIO' and campo.nome == 'professor_voluntario_id') and not (sessionScope.usuarioLogado.perfil == 'REPRESENTANTE' and campo.nome == 'representante_id') and not (sessionScope.usuarioLogado.perfil == 'IMIGRANTE' and (campo.nome == 'imigrante_id' or campo.nome == 'data_inscricao'))}">
                             <div class="field ${campo.tipo == 'textarea' ? 'full' : ''} ${campo.tipo == 'checkbox' ? 'check-field' : ''}">
                                 <c:choose>
                                     <c:when test="${campo.tipo == 'checkbox'}">

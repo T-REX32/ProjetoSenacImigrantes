@@ -86,6 +86,9 @@ public class AutenticacaoFilter implements Filter {
                     httpResponse.sendError(HttpServletResponse.SC_FORBIDDEN);
                     return;
                 }
+            } else if (!PermissaoUsuario.podeAcessarRecurso(perfil, path)) {
+                httpResponse.sendError(HttpServletResponse.SC_FORBIDDEN);
+                return;
             } else if (isGestaoAula(path)
                     && !PermissaoUsuario.podeCriarAula(perfil)) {
                 httpResponse.sendError(HttpServletResponse.SC_FORBIDDEN);

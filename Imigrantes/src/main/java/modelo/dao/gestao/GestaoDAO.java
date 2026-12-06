@@ -148,7 +148,7 @@ public class GestaoDAO {
         return opcoes;
     }
 
-    public void salvar(ModuloDominio modulo, long id, Map<String, String> valores) throws SQLException {
+    public long salvar(ModuloDominio modulo, long id, Map<String, String> valores) throws SQLException {
         if (modulo.isSomenteLeitura()) {
             throw new IllegalArgumentException("Este modulo e gerado pelo sistema e nao pode ser alterado.");
         }
@@ -156,6 +156,7 @@ public class GestaoDAO {
             throw new IllegalArgumentException("Este modulo nao possui campos editaveis.");
         }
         validarNegocio(modulo, valores);
+        long resultado = id;
         try (Connection conexao = fabrica.getConexao()) {
             validarRelacionamentos(conexao, modulo, valores);
             boolean transacional = "inscricoes".equals(modulo.getCodigo());
@@ -168,6 +169,7 @@ public class GestaoDAO {
                     atualizar(conexao, modulo, id, valores);
                 } else {
                     long novoId = inserir(conexao, modulo, valores);
+                    resultado = novoId;
                     if (transacional) {
                         criarProgressoInicial(conexao, novoId, valores.get("trilha_id"));
                     }
@@ -186,6 +188,7 @@ public class GestaoDAO {
                 }
             }
         }
+        return resultado;
     }
 
     public void excluir(ModuloDominio modulo, long id) throws SQLException {
@@ -710,14 +713,15 @@ public class GestaoDAO {
                 campo("nome", "Aptidao", "text", true),
                 opcoes("nivel", "Nivel", true, "INICIANTE", "INTERMEDIARIO", "AVANCADO")));
         modulos.add(modulo("trilhas", "Trilhas de ensino", "app_trilha", "id", false,
-                Arrays.asList("id", "titulo", "descricao", "carga_horaria_minutos", "publicada"),
+                Arrays.asList("id", "titulo", "descricao", "carga_horaria_minutos", "categoria", "estado", "publicada"),
                 campo("titulo", "Titulo", "text", true),
                 campo("descricao", "Descricao", "textarea", false),
                 campo("carga_horaria_minutos", "Carga horaria (minutos)", "number", true),
+                opcoes("categoria", "Categoria", false, "PORTUGUES", "MATEMATICA", "INGLES", "TRABALHO_RENDA", "OUTRA"),
                 campo("publicada", "Publicada", "checkbox", false)));
         modulos.add(modulo("aulas", "Aulas", "app_aula", "id", false,
                 Arrays.asList("id", "titulo", "conteudo", "duracao_minutos", "trilha_id",
-                        "professor_voluntario_id", "disponivel"),
+                        "professor_voluntario_id", "categoria", "estado", "horario_id", "vagas_total", "disponivel"),
                 campo("titulo", "Titulo", "text", true),
                 campo("conteudo", "Conteudo", "textarea", false),
                 campo("duracao_minutos", "Duracao (minutos)", "number", true),
@@ -726,6 +730,13 @@ public class GestaoDAO {
                 relacao("professor_voluntario_id", "Professor voluntario", false,
                         "SELECT p.usuario_id AS id, u.nome AS rotulo FROM app_professor_voluntario p "
                                 + "JOIN app_usuario u ON u.id = p.usuario_id ORDER BY u.nome"),
+                opcoes("categoria", "Categoria", false, "PORTUGUES", "MATEMATICA", "INGLES", "TRABALHO_RENDA", "OUTRA"),
+                relacao("horario_id", "Encontro presencial (sala e horario ja cadastrados)", false,
+                        "SELECT h.id, CONCAT(s.nome, ' - ', DATE_FORMAT(h.data, '%d/%m/%Y'), ' ', "
+                                + "TIME_FORMAT(h.hora_inicio, '%H:%i'), '-', TIME_FORMAT(h.hora_fim, '%H:%i'), "
+                                + "' (', s.capacidade, ' lugares)') AS rotulo FROM app_horario h "
+                                + "JOIN app_sala s ON s.id = h.sala_id ORDER BY h.data DESC, h.hora_inicio"),
+                campo("vagas_total", "Vagas (aula presencial; 0 = sem encontro presencial)", "number", false),
                 campo("disponivel", "Disponibilizada", "checkbox", false)));
         modulos.add(modulo("inscricoes", "Inscricoes", "app_inscricao", "id", false,
                 Arrays.asList("id", "data_inscricao", "status", "imigrante_id", "trilha_id"),
