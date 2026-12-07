@@ -1,11 +1,11 @@
 # Integra: o que foi acrescentado
 
-Nada foi removido ou movido. Os arquivos antigos continuam onde estavam; só 8 arquivos existentes receberam
-pequenas alterações (lista no fim). Tudo segue o padrão do projeto (Servlet + JSP + DAO/DAOImpl + JDBC + MySQL).
+Nada foi removido ou movido. O redesign usa as telas e estilos existentes e mantém o padrão do projeto
+(Servlet + JSP + DAO/DAOImpl + JDBC + MySQL), sem levar dados simulados do protótipo para a aplicação.
 
 ## Como rodar
 1. Faça backup do banco `Imigrantes`.
-2. Execute `database/upgrade-integra.sql` (depois do `schema.sql`). Ele só cria colunas e tabelas novas e **pula o que já existe** (estado, autor_usuario_id, revisor_id, comentario_revisao, revisada_em, horario_id, vagas_total).
+2. Execute `database/upgrade-integra.sql` (depois do `schema.sql`). Ele cria colunas/tabelas que faltam, atualiza o padrão das novas inscrições de trilha para `ATIVA` e ativa inscrições antigas que estavam `PENDENTE`. Pode executá-lo novamente para completar `app_feedback_aula.nota` em bancos com a tabela antiga; registros anteriores ficam sem nota, sem receber uma classificação inventada.
 3. `mvn -f .\Imigrantes\pom.xml package`, copie o WAR para o Tomcat 9 e acesse `/Imigrantes/`. Depois do login você cai em `/painel`.
 
 ## Telas novas (JSP em `WEB-INF/views`, layout em `WEB-INF/jspf`)
@@ -13,10 +13,10 @@ pequenas alterações (lista no fim). Tudo segue o padrão do projeto (Servlet +
 |---|---|---|
 | `/painel` | todos | visão geral por perfil |
 | `/minha-trilha` | imigrante | progresso nas trilhas (somente leitura) |
-| `/aulas-presenciais` | imigrante, professores, admin | filtro por categoria, inscrição com controle de vagas; professor confirma presença |
-| `/conquistas` | imigrante | pontos, 10 níveis, 3 selos, histórico |
+| `/aulas-presenciais` | imigrante, professores, admin | calendário mensal, filtro por categoria, inscrição com controle de vagas; professor confirma presença |
+| `/conquistas` | imigrante | pontos, 10 níveis, coleção de 3 selos com filtros, próximo marco e histórico |
 | `/mensagens` | imigrante e professores | chat imigrante <-> professor responsável |
-| `/feedback` | imigrante envia; professores leem | feedback identificado, só de aula com presença confirmada |
+| `/feedback` | imigrante envia; professores leem | estado vazio acessível; feedback identificado liberado após presença confirmada |
 | `/revisao` | professores | RASCUNHO -> EM_REVISAO -> PUBLICADA; formado revisa; histórico de comentários |
 
 JavaScript (`assets/js/integra.js`) só ajuda o front: menu no celular, filtro visual, confirmações, contador do chat.
@@ -27,6 +27,7 @@ Nenhuma regra (pontos, permissão, vagas) está no JavaScript.
 - Professor nunca publica direto. Autor edita só em RASCUNHO. Revisor tem de ser professor formado e diferente do autor.
 - Decisão negativa: volta a RASCUNHO com comentário obrigatório; nada é excluído; histórico fica em `app_revisao_historico`.
 - Aula presencial: o autor escolhe um horário já cadastrado (que já traz a sala) e as vagas (`vagas_total`, 0 = sem encontro presencial; <= capacidade, sem conflito de sala nem de professor).
+- Inscrição em trilha: o imigrante escolhe uma trilha publicada e entra imediatamente, sem aprovação. A inscrição em cada aula presencial continua sujeita às vagas disponíveis.
 - Representante: login, perfil e a gestão de salas/horários que já existia. Sem chat, sem progresso, sem feedback.
 - Todos os POSTs novos exigem token CSRF.
 
@@ -36,6 +37,12 @@ Nenhuma regra (pontos, permissão, vagas) está no JavaScript.
 - Conclusão de aula continua sendo registrada pelo administrador (fluxo existente).
 
 ## Arquivos existentes que foram alterados
+O shell visual e as telas Integra foram atualizados em `src/main/webapp/WEB-INF/jspf/topo.jspf`,
+`src/main/webapp/assets/css/integra.css` e nas views `painel.jsp`, `minha-trilha.jsp`,
+`aulas-presenciais.jsp`, `mensagens.jsp`, `conquistas.jsp` e `feedback.jsp`.
+`IntegraServlet` fornece os subtítulos e reutiliza o resumo de conquistas já calculado; `AulasPresenciaisServlet`
+alimenta o calendário mensal com as aulas reais do banco.
+
 `AutenticacaoFilter` (confere as rotas novas), `PermissaoUsuario` (regras novas; `/listar` e `/nova-aula...` agora só admin,
 porque listavam rascunhos), `GestaoServlet` e `GestaoDAO` (posse, rascunho obrigatório, campos novos de categoria/horário/vagas),
 `LoginServlet` e `FormularioInicialServlet` (redirecionam para `/painel`), `gestao.jsp` (professor não vê "Publicada/Disponibilizada"),

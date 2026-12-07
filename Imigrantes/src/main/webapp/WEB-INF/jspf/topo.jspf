@@ -4,41 +4,59 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><c:out value="${tituloPagina}"/> | Integra</title>
-    <link rel="stylesheet" href="${ctx}/assets/css/integra.css?v=20261202">
+    <meta name="theme-color" content="#195969">
+    <title><c:out value="${tituloPagina}"/> | ConectWord</title>
+    <link rel="stylesheet" href="${ctx}/assets/css/integra.css?v=20261207-1">
 </head>
-<body class="integra">
+<body class="integra page-${menuAtivo}">
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <div class="app">
-    <aside class="sidebar" id="menu-lateral" aria-label="Menu principal">
-        <a class="brand" href="${ctx}/painel"><span class="brand-mark" aria-hidden="true">I</span>Integra<b>.</b></a>
-        <nav class="menu">
+    <aside class="sidebar" aria-label="Menu principal">
+        <a class="brand" href="${ctx}/painel" aria-label="ConectWord, início"><span class="brand-mark" aria-hidden="true">C</span>ConectWord</a>
+        <nav class="menu" aria-label="Navegação principal">
             <c:forEach var="item" items="${menu}">
                 <a href="${ctx}${item.caminho}" <c:if test="${item.chave == menuAtivo}">aria-current="page"</c:if>>
                     <span class="ico ico-${item.icone}" aria-hidden="true"></span><c:out value="${item.rotulo}"/>
                 </a>
             </c:forEach>
         </nav>
-        <div class="side-bottom">
+        <div class="sidebar-bottom">
+            <c:if test="${sessionScope.usuarioLogado.perfil == 'IMIGRANTE' or sessionScope.usuarioLogado.perfil == 'PROFESSOR_FORMADO' or sessionScope.usuarioLogado.perfil == 'PROFESSOR_VOLUNTARIO'}">
+                <a class="subtle-link" href="${ctx}/mensagens"><span class="ico ico-chat" aria-hidden="true"></span>Precisa de ajuda?</a>
+            </c:if>
             <c:if test="${not empty resumoLateral}">
                 <a class="rank-card" href="${ctx}/conquistas">
-                    <small>Nível ${resumoLateral.atual.nivel}</small>
-                    <strong><c:out value="${resumoLateral.atual.nome}"/></strong>
-                    <div class="meter" aria-hidden="true"><span style="width:${resumoLateral.percentualRank}%"></span></div>
-                    <small>${resumoLateral.pontos} pontos</small>
+                    <span class="rank-level">${resumoLateral.atual.nivel}</span>
+                    <span><small>NÍVEL ${resumoLateral.atual.nivel}</small><strong><c:out value="${resumoLateral.atual.nome}"/></strong>
+                        <small>${resumoLateral.pontos} pontos</small></span>
                 </a>
             </c:if>
-            <div class="quem">
-                <span><c:out value="${sessionScope.usuarioLogado.nome}"/></span>
-                <form action="${ctx}/sair" method="post"><button class="btn sec peq" type="submit">Sair</button></form>
-            </div>
+            <a class="profile-link" href="${ctx}/perfil">
+                <span class="profile-avatar" aria-hidden="true">I</span>
+                <span><strong><c:out value="${sessionScope.usuarioLogado.nome}"/></strong><small>Meu perfil</small></span>
+            </a>
         </div>
     </aside>
     <div class="main-col">
         <header class="topbar">
-            <button class="btn sec peq menu-btn" type="button" data-menu-toggle aria-controls="menu-lateral" aria-expanded="false">Menu</button>
-            <h1><c:out value="${tituloPagina}"/></h1>
+            <a class="mobile-brand" href="${ctx}/painel">ConectWord</a>
+            <p class="breadcrumb"><span>Meu espaço</span><span aria-hidden="true">/</span><strong><c:out value="${tituloPagina}"/></strong></p>
+            <div class="topbar-actions">
+                <span class="preview-label"><c:out value="${sessionScope.usuarioLogado.nome}"/></span>
+                <form action="${ctx}/sair" method="post"><button class="btn sec peq" type="submit">Sair</button></form>
+            </div>
         </header>
+        <nav class="mobile-nav" aria-label="Navegação móvel">
+            <c:forEach var="item" items="${menu}">
+                <a href="${ctx}${item.caminho}" <c:if test="${item.chave == menuAtivo}">aria-current="page"</c:if>>
+                    <span class="ico ico-${item.icone}" aria-hidden="true"></span><c:out value="${item.rotulo}"/>
+                </a>
+            </c:forEach>
+        </nav>
         <main id="conteudo" class="content">
+            <header class="page-heading">
+                <h1><c:out value="${tituloPagina}"/></h1>
+                <c:if test="${not empty subtituloPagina}"><p><c:out value="${subtituloPagina}"/></p></c:if>
+            </header>
             <c:if test="${not empty integraAviso}"><div class="notice ok" role="status" data-aviso-ok><c:out value="${integraAviso}"/></div></c:if>
             <c:if test="${not empty integraErro}"><div class="notice err" role="alert"><c:out value="${integraErro}"/></div></c:if>

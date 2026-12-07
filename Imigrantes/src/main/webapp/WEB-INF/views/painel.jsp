@@ -6,8 +6,8 @@
 <c:if test="${param.boasVindas == '1'}"><div class="notice ok" role="status">Formulário recebido. Sua área de aprendizagem está pronta.</div></c:if>
 <section class="hero">
     <div>
-        <span class="eyebrow">Bem-vindo(a) à Integra</span>
-        <h1>Olá, <c:out value="${fn:substringBefore(sessionScope.usuarioLogado.nome, ' ')}"/>.</h1>
+        <span class="eyebrow">Bem-vindo(a) à ConectWord</span>
+        <h2>Olá, <c:out value="${fn:substringBefore(sessionScope.usuarioLogado.nome, ' ')}"/>.</h2>
         <p>
             <c:choose>
                 <c:when test="${perfil == 'IMIGRANTE'}">Aprenda no seu ritmo, participe das aulas presenciais e conquiste novos níveis.</c:when>
@@ -23,7 +23,8 @@
 
 <c:if test="${perfil == 'IMIGRANTE'}">
     <div class="grid2">
-        <section class="card">
+        <section class="card journey-card">
+            <div class="row sp"><span class="eyebrow">Sua jornada</span><span class="pill">Aprendizado</span></div>
             <h2>Continue de onde parou</h2>
             <c:choose>
                 <c:when test="${not empty trilhaAtual}">
@@ -39,19 +40,34 @@
             </c:choose>
         </section>
         <section class="card">
-            <h2>Próximas aulas presenciais</h2>
-            <c:forEach var="aula" items="${proximas}">
-                <p><strong><c:out value="${aula.titulo}"/></strong><br><span class="muted">${aula.data} · <c:out value="${aula.horario}"/></span></p>
-            </c:forEach>
-            <c:if test="${empty proximas}"><p class="muted">Nenhuma aula aberta no momento.</p></c:if>
-            <p style="margin-top:14px"><a class="btn sec" href="${ctx}/aulas-presenciais">Ver todas</a></p>
+            <div class="row sp"><h2>Próximas aulas presenciais</h2><span class="ico ico-calendar" aria-hidden="true"></span></div>
+            <c:choose>
+                <c:when test="${not empty proximas}">
+                    <ul class="lista home-classes">
+                        <c:forEach var="aula" items="${proximas}">
+                            <li><span><strong><c:out value="${aula.titulo}"/></strong><br><span class="muted">${aula.data} · <c:out value="${aula.horario}"/></span></span><span class="pill">Aula</span></li>
+                        </c:forEach>
+                    </ul>
+                </c:when>
+                <c:otherwise><div class="empty-state compact-empty"><span class="empty-icon"><span class="ico ico-calendar" aria-hidden="true"></span></span><p>Nenhuma aula aberta no momento. Confira novamente em breve.</p></div></c:otherwise>
+            </c:choose>
+            <p style="margin-top:14px"><a class="btn sec" href="${ctx}/aulas-presenciais">Explorar aulas</a></p>
         </section>
     </div>
-    <section class="card">
-        <h2>Suas conquistas</h2>
-        <p class="muted">Nível ${resumoLateral.atual.nivel} · <c:out value="${resumoLateral.atual.nome}"/> · ${resumoLateral.pontos} pontos</p>
-        <p style="margin-top:14px"><a class="btn sec" href="${ctx}/conquistas">Ver conquistas</a></p>
-    </section>
+    <div class="grid2">
+        <section class="card">
+            <span class="eyebrow">Conquistas</span>
+            <h2>Seu progresso merece ser celebrado</h2>
+            <p class="muted">Nível ${resumoLateral.atual.nivel} · <c:out value="${resumoLateral.atual.nome}"/> · ${resumoLateral.pontos} pontos</p>
+            <p style="margin-top:14px"><a class="btn sec" href="${ctx}/conquistas">Ver conquistas</a></p>
+        </section>
+        <section class="card">
+            <span class="eyebrow">Sua voz importa</span>
+            <h2>Meu feedback</h2>
+            <p class="muted">Acompanhe suas avaliações ou veja se já há uma aula disponível para avaliar.</p>
+            <p style="margin-top:14px"><a class="btn sec" href="${ctx}/feedback">Ver meu feedback</a></p>
+        </section>
+    </div>
 </c:if>
 
 <c:if test="${perfil == 'PROFESSOR_FORMADO' or perfil == 'PROFESSOR_VOLUNTARIO'}">

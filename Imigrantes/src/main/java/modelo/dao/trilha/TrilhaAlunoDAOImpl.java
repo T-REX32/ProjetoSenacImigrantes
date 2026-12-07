@@ -44,10 +44,18 @@ public class TrilhaAlunoDAOImpl implements TrilhaAlunoDAO {
 
     @Override
     public List<Map<String, Object>> aulasDaTrilha(long imigranteId, long trilhaId) throws SQLException {
-        String sql = "SELECT a.id, a.titulo, a.duracao_minutos, EXISTS (SELECT 1 FROM app_aula_concluida c "
-                + "JOIN app_progresso p ON p.id = c.progresso_id JOIN app_inscricao i ON i.id = p.inscricao_id "
+        String sql = "SELECT a.id, a.titulo, a.conteudo, a.duracao_minutos, a.vagas_total, a.horario_id, "
+                + "(a.horario_id IS NOT NULL AND a.vagas_total > 0) AS presencial, "
+                + "DATE_FORMAT(h.data, '%d/%m/%Y') AS data, "
+                + "TIME_FORMAT(h.hora_inicio, '%H:%i') AS hora_inicio, "
+                + "TIME_FORMAT(h.hora_fim, '%H:%i') AS hora_fim, s.nome AS local_nome, s.endereco, "
+                + "(SELECT COUNT(*) FROM app_inscricao_aula ia WHERE ia.aula_id = a.id) AS inscritos, "
+                + "EXISTS (SELECT 1 FROM app_aula_concluida c JOIN app_progresso p ON p.id = c.progresso_id "
+                + "JOIN app_inscricao i ON i.id = p.inscricao_id "
                 + "WHERE c.aula_id = a.id AND i.imigrante_id = ? AND i.trilha_id = a.trilha_id) AS concluida "
-                + "FROM app_aula a WHERE a.trilha_id = ? AND a.disponivel = TRUE ORDER BY a.id";
+                + "FROM app_aula a LEFT JOIN app_horario h ON h.id = a.horario_id "
+                + "LEFT JOIN app_sala s ON s.id = h.sala_id "
+                + "WHERE a.trilha_id = ? AND a.disponivel = TRUE ORDER BY a.id";
         List<Map<String, Object>> lista = new ArrayList<>();
         try (Connection conexao = fabrica.getConexao(); PreparedStatement ps = conexao.prepareStatement(sql)) {
             ps.setLong(1, imigranteId);
@@ -57,7 +65,17 @@ public class TrilhaAlunoDAOImpl implements TrilhaAlunoDAO {
                     Map<String, Object> linha = new LinkedHashMap<>();
                     linha.put("id", rs.getLong("id"));
                     linha.put("titulo", rs.getString("titulo"));
+                    linha.put("descricao", rs.getString("conteudo"));
                     linha.put("duracao", rs.getInt("duracao_minutos"));
+                    linha.put("presencial", rs.getBoolean("presencial"));
+                    linha.put("data", rs.getString("data"));
+                    linha.put("horaInicio", rs.getString("hora_inicio"));
+                    linha.put("horaFim", rs.getString("hora_fim"));
+                    linha.put("local", rs.getString("local_nome"));
+                    linha.put("endereco", rs.getString("endereco"));
+                    linha.put("vagas", rs.getInt("vagas_total"));
+                    linha.put("inscritos", rs.getInt("inscritos"));
+                    linha.put("vagasLivres", Math.max(0, rs.getInt("vagas_total") - rs.getInt("inscritos")));
                     linha.put("concluida", rs.getBoolean("concluida"));
                     lista.add(linha);
                 }
@@ -84,6 +102,10 @@ public class TrilhaAlunoDAOImpl implements TrilhaAlunoDAO {
                     lista.add(linha);
                 }
             }
+        }
+        for (Map<String, Object> trilha : lista) {
+            long trilhaId = ((Number) trilha.get("id")).longValue();
+            trilha.put("aulas", aulasDaTrilha(imigranteId, trilhaId));
         }
         return lista;
     }

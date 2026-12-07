@@ -37,7 +37,7 @@ public class FeedbackDAOImpl implements FeedbackDAO {
     @Override
     public List<FeedbackAula> doImigrante(long imigranteId) throws SQLException {
         String sql = "SELECT f.aula_id, a.titulo, u.nome, f.nota, f.comentario, "
-                + "DATE_FORMAT(f.criado_em, '%d/%m/%Y') AS quando FROM app_feedback_aula f "
+                + "DATE_FORMAT(f.enviado_em, '%d/%m/%Y') AS quando FROM app_feedback_aula f "
                 + "JOIN app_aula a ON a.id = f.aula_id JOIN app_usuario u ON u.id = f.imigrante_id "
                 + "WHERE f.imigrante_id = ? ORDER BY f.id DESC";
         return consultar(sql, imigranteId);
@@ -46,7 +46,7 @@ public class FeedbackDAOImpl implements FeedbackDAO {
     @Override
     public List<FeedbackAula> recebidos(long professorId) throws SQLException {
         String sql = "SELECT f.aula_id, a.titulo, u.nome, f.nota, f.comentario, "
-                + "DATE_FORMAT(f.criado_em, '%d/%m/%Y') AS quando FROM app_feedback_aula f "
+                + "DATE_FORMAT(f.enviado_em, '%d/%m/%Y') AS quando FROM app_feedback_aula f "
                 + "JOIN app_aula a ON a.id = f.aula_id LEFT JOIN app_trilha t ON t.id = a.trilha_id "
                 + "JOIN app_usuario u ON u.id = f.imigrante_id "
                 + "WHERE COALESCE(t.autor_usuario_id, a.autor_usuario_id) = ? ORDER BY f.id DESC";
@@ -59,8 +59,10 @@ public class FeedbackDAOImpl implements FeedbackDAO {
             ps.setLong(1, parametro);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
+                    int nota = rs.getInt("nota");
+                    boolean notaNula = rs.wasNull();
                     lista.add(new FeedbackAula(rs.getLong("aula_id"), rs.getString("titulo"), rs.getString("nome"),
-                            rs.getInt("nota"), rs.getString("comentario"), rs.getString("quando")));
+                            notaNula ? null : Integer.valueOf(nota), rs.getString("comentario"), rs.getString("quando")));
                 }
             }
         }

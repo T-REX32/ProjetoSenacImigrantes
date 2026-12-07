@@ -1,6 +1,6 @@
         </main>
     </div>
 </div>
-<script src="${ctx}/assets/js/integra.js?v=20261202" defer></script>
+<script src="${ctx}/assets/js/integra.js?v=20261206-3" defer></script>
 </body>
 </html>

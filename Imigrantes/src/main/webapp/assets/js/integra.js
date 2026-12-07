@@ -37,6 +37,27 @@
     });
   });
 
+  // Filtros da coleção de selos (o estado e o progresso continuam vindo do servidor)
+  var filtrosConquistas = document.querySelectorAll('[data-conquista-filtro]');
+  var selos = document.querySelectorAll('[data-conquista-estado]');
+  var vazioConquistas = document.querySelector('[data-conquista-vazio]');
+  filtrosConquistas.forEach(function (filtro) {
+    filtro.addEventListener('click', function () {
+      var alvo = filtro.getAttribute('data-conquista-filtro');
+      var visiveis = 0;
+      filtrosConquistas.forEach(function (item) {
+        item.setAttribute('aria-pressed', item === filtro ? 'true' : 'false');
+      });
+      selos.forEach(function (selo) {
+        var mostrar = alvo === 'todos' || selo.getAttribute('data-conquista-estado') ===
+          (alvo === 'conquistados' ? 'conquistado' : 'jornada');
+        selo.hidden = !mostrar;
+        if (mostrar) { visiveis++; }
+      });
+      if (vazioConquistas) { vazioConquistas.hidden = visiveis !== 0; }
+    });
+  });
+
   // Confirmação antes de ações que mudam o estado do conteúdo
   document.querySelectorAll('form[data-confirmar]').forEach(function (form) {
     form.addEventListener('submit', function (e) {

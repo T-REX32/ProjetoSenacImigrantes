@@ -5,11 +5,11 @@ public class FeedbackAula {
     private final long aulaId;
     private final String aulaTitulo;
     private final String imigrante;
-    private final int nota;
+    private final Integer nota;
     private final String comentario;
     private final String data;
 
-    public FeedbackAula(long aulaId, String aulaTitulo, String imigrante, int nota, String comentario, String data) {
+    public FeedbackAula(long aulaId, String aulaTitulo, String imigrante, Integer nota, String comentario, String data) {
         this.aulaId = aulaId;
         this.aulaTitulo = aulaTitulo;
         this.imigrante = imigrante;
@@ -21,7 +21,7 @@ public class FeedbackAula {
     public long getAulaId() { return aulaId; }
     public String getAulaTitulo() { return aulaTitulo; }
     public String getImigrante() { return imigrante; }
-    public int getNota() { return nota; }
+    public Integer getNota() { return nota; }
     public String getComentario() { return comentario; }
     public String getData() { return data; }
 }

@@ -7,7 +7,7 @@ import modelo.entidade.usuario.StatusInscricao;
 public class Inscricao {
     private Long id;
     private LocalDate dataInscricao;
-    private StatusInscricao status = StatusInscricao.PENDENTE;
+    private StatusInscricao status = StatusInscricao.ATIVA;
     private Long imigranteId;
     private Long trilhaId;
 

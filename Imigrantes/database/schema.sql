@@ -152,7 +152,7 @@ CREATE TABLE IF NOT EXISTS app_aptidao (
 CREATE TABLE IF NOT EXISTS app_inscricao (
     id BIGINT NOT NULL AUTO_INCREMENT,
     data_inscricao DATE NOT NULL,
-    status VARCHAR(20) NOT NULL DEFAULT 'PENDENTE',
+    status VARCHAR(20) NOT NULL DEFAULT 'ATIVA',
     imigrante_id BIGINT NOT NULL,
     trilha_id BIGINT NOT NULL,
     PRIMARY KEY (id),

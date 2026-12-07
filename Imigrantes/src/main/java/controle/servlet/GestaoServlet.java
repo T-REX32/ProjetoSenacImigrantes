@@ -171,12 +171,6 @@ public class GestaoServlet extends HttpServlet {
                     return;
                 }
                 dao.excluir(modulo, id(request));
-            } else if ("confirmar".equals(acao) && "inscricoes".equals(codigo)) {
-                exigirAdministrador(perfilUsuario, response);
-                if (!"ADMINISTRADOR".equals(perfilUsuario)) {
-                    return;
-                }
-                dao.alterarStatusInscricao(id(request), "ATIVA");
             } else if ("cancelar".equals(acao) && "inscricoes".equals(codigo)) {
                 exigirAdministrador(perfilUsuario, response);
                 if (!"ADMINISTRADOR".equals(perfilUsuario)) {

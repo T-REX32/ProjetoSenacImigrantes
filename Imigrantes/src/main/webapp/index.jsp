@@ -6,16 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Aprendizagem, acolhimento e oportunidades para pessoas imigrantes construírem novos caminhos.">
     <meta name="theme-color" content="#f5f8fa">
-    <title>Imigrantes | Aprender, pertencer, avançar</title>
+    <title>ConectWord | Aprender, pertencer, avançar</title>
     <link rel="preload" as="image" href="${pageContext.request.contextPath}/assets/images/comunidade-aprendizado.jpg">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/app.css?v=20261206-1">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/app.css?v=20261207-1">
 </head>
 <body class="landing-body">
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <header class="landing-header">
         <div class="landing-header-inner">
-            <a class="brand landing-brand" href="${pageContext.request.contextPath}/" aria-label="Imigrantes, início">
-                <span>Imigrantes</span>
+            <a class="brand landing-brand" href="${pageContext.request.contextPath}/" aria-label="ConectWord, início">
+                <span>ConectWord</span>
             </a>
             <nav class="landing-nav" aria-label="Navegação principal">
                 <a href="#sobre">O projeto</a>
@@ -186,7 +186,7 @@
         <div class="landing-footer-main">
             <div class="footer-brand-block">
                 <a class="brand landing-brand footer-brand" href="${pageContext.request.contextPath}/">
-                    <span>Imigrantes</span>
+                    <span>ConectWord</span>
                 </a>
                 <p>Aprendizagem, acolhimento e oportunidades para novos caminhos.</p>
             </div>
@@ -203,7 +203,7 @@
             </div>
         </div>
         <div class="landing-footer-bottom">
-            <span>© <%= java.time.Year.now().getValue() %> Imigrantes. Educação que aproxima.</span>
+            <span>© <%= java.time.Year.now().getValue() %> ConectWord. Educação que aproxima.</span>
             <a href="#conteudo">Voltar ao início ↑</a>
         </div>
     </footer>

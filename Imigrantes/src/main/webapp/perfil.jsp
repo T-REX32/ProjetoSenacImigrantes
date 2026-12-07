@@ -6,12 +6,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Meu perfil | Imigrantes</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/app.css?v=20261206-1">
+    <title>Meu perfil | ConectWord</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/app.css?v=20261207-1">
 </head>
-<body>
+<body class="profile-page">
     <header class="topbar">
-        <a class="brand" href="${pageContext.request.contextPath}/gestao">Imigrantes</a>
+        <a class="brand" href="${pageContext.request.contextPath}/gestao">ConectWord</a>
         <div class="topbar-right">
             <a href="${pageContext.request.contextPath}/gestao">Painel</a>
             <form action="${pageContext.request.contextPath}/sair" method="post"><button class="secondary small" type="submit">Sair</button></form>

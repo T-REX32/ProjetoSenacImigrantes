@@ -6,12 +6,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><c:out value="${modulo.rotulo}"/> | Imigrantes</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/app.css?v=20261206-1">
+    <title><c:out value="${modulo.rotulo}"/> | ConectWord</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/app.css?v=20261207-1">
 </head>
 <body>
     <header class="topbar">
-        <a class="brand" href="${pageContext.request.contextPath}/gestao">Imigrantes</a>
+        <a class="brand" href="${pageContext.request.contextPath}/gestao">ConectWord</a>
         <div class="topbar-right">
             <span>Olá, <c:out value="${sessionScope.usuarioLogado.nome}"/></span>
             <form action="${pageContext.request.contextPath}/sair" method="post"><button class="secondary small" type="submit">Sair</button></form>
@@ -79,7 +79,7 @@
                                                     <c:choose>
                                                         <c:when test="${not empty campo.consultaOpcoes}">
                                                             <c:forEach var="opcao" items="${opcoes[campo.nome]}">
-                                                                <option value="${opcao.id}" <c:if test="${atual eq opcao.id}">selected</c:if>><c:out value="${opcao.rotulo}"/></option>
+                                                                <option value="${opcao.id}" <c:if test="${atual eq opcao.id or param.trilha_id eq opcao.id}">selected</c:if>><c:out value="${opcao.rotulo}"/></option>
                                                             </c:forEach>
                                                         </c:when>
                                                         <c:otherwise>
@@ -192,14 +192,7 @@
                                                 </c:if>
                                             </div>
                                         </c:if>
-                                        <c:if test="${modulo.codigo == 'inscricoes' and registroAtual.status == 'PENDENTE'}">
-                                            <form action="${pageContext.request.contextPath}/gestao/inscricoes" method="post">
-                                                <input type="hidden" name="acao" value="confirmar">
-                                                <input type="hidden" name="id" value="${registroAtual.id}">
-                                                <button class="small" type="submit">Confirmar</button>
-                                            </form>
-                                        </c:if>
-                                        <c:if test="${modulo.codigo == 'inscricoes' and registroAtual.status == 'ATIVA'}">
+                                        <c:if test="${modulo.codigo == 'inscricoes' and registroAtual.status == 'ATIVA' and sessionScope.usuarioLogado.perfil == 'ADMINISTRADOR'}">
                                             <form action="${pageContext.request.contextPath}/gestao/inscricoes" method="post">
                                                 <input type="hidden" name="acao" value="cancelar">
                                                 <input type="hidden" name="id" value="${registroAtual.id}">

@@ -5,14 +5,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Criar conta | Imigrantes</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/app.css?v=20261206-1">
+    <title>Criar conta | ConectWord</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/app.css?v=20261207-1">
 </head>
 <body>
     <main class="auth-shell">
         <div class="auth-layout">
             <aside class="auth-intro">
-                <a class="brand" href="${pageContext.request.contextPath}/">Imigrantes</a>
+                <a class="brand" href="${pageContext.request.contextPath}/">ConectWord</a>
                 <div class="auth-intro-copy">
                     <span class="eyebrow">Uma comunidade, muitos caminhos</span>
                     <h2>Conhecimento abre portas.</h2>

@@ -4,7 +4,15 @@
 <%@ include file="/WEB-INF/jspf/topo.jspf" %>
 <c:choose>
 <c:when test="${empty contatos}">
-    <div class="vazio">Você poderá conversar aqui com o professor responsável assim que estiver inscrito(a) em uma trilha ou aula dele(a).</div>
+    <section class="card empty-state">
+        <span class="empty-icon"><span class="ico ico-chat" aria-hidden="true"></span></span>
+        <h2>Suas conversas começam com uma conexão</h2>
+        <p>Quando você estiver inscrito(a) em uma trilha ou aula, poderá conversar aqui com o professor responsável.</p>
+        <div class="row">
+            <a class="btn" href="${ctx}/minha-trilha">Explorar trilhas</a>
+            <a class="btn sec" href="${ctx}/aulas-presenciais">Ver aulas presenciais</a>
+        </div>
+    </section>
 </c:when>
 <c:otherwise>
 <section class="card chat">

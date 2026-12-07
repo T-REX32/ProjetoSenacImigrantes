@@ -122,7 +122,9 @@ public class GestaoDAO {
         }
         String sql = campo.getConsultaOpcoes();
         boolean filtrarPorUsuario = false;
-        if ("REPRESENTANTE".equals(perfil) && "sala_id".equals(campo.getNome())) {
+        if ("IMIGRANTE".equals(perfil) && "trilha_id".equals(campo.getNome())) {
+            sql = "SELECT id, titulo AS rotulo FROM app_trilha WHERE publicada = TRUE ORDER BY titulo";
+        } else if ("REPRESENTANTE".equals(perfil) && "sala_id".equals(campo.getNome())) {
             sql = "SELECT id, nome AS rotulo FROM app_sala WHERE representante_id = ? ORDER BY nome";
             filtrarPorUsuario = true;
         } else if ("PROFESSOR_VOLUNTARIO".equals(perfil)
@@ -207,9 +209,7 @@ public class GestaoDAO {
     }
 
     public void alterarStatusInscricao(long id, String status) throws SQLException {
-        if ("ATIVA".equals(status)) {
-            atualizarStatus(id, status, "PENDENTE");
-        } else if ("CANCELADA".equals(status)) {
+        if ("CANCELADA".equals(status)) {
             atualizarStatus(id, status, "PENDENTE", "ATIVA");
         } else {
             throw new IllegalArgumentException("Status de inscricao invalido.");
@@ -492,6 +492,19 @@ public class GestaoDAO {
 
     private void validarRelacionamentos(Connection conexao, ModuloDominio modulo,
             Map<String, String> valores) throws SQLException {
+        if ("inscricoes".equals(modulo.getCodigo())) {
+            String trilhaId = valores.get("trilha_id");
+            try (PreparedStatement ps = conexao.prepareStatement(
+                    "SELECT 1 FROM app_trilha WHERE id = ? AND publicada = TRUE")) {
+                ps.setLong(1, numeroLongo(trilhaId, "trilha"));
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) {
+                        throw new IllegalArgumentException("Selecione uma trilha publicada.");
+                    }
+                }
+            }
+            return;
+        }
         if (!"respostas".equals(modulo.getCodigo())) {
             return;
         }
