@@ -29,3 +29,14 @@ Depois, saia e entre novamente para carregar as permissões administrativas. Nã
 O cadastro valida formato do e-mail, unicidade de e-mail/CPF e dígitos verificadores do CPF. A confirmação de que o endereço de e-mail realmente recebe mensagens ainda depende de configurar e integrar um provedor de envio; não é simulada pelo formulário.
 
 Os campos de Sala, Horario, Presenca e Anuncio foram definidos como campos operacionais minimos, pois o diagrama nao especifica seus atributos. `app_pergunta` e `app_aula_concluida` complementam, respectivamente, as operacoes de adicionar perguntas e registrar conclusao de aula.
+
+## Dados de demonstração da trilha de Inglês
+
+Em um banco já atualizado para o esquema atual da aplicação, o script `seed-demo-english-lessons.sql` cadastra as quatro aulas presenciais de demonstração na trilha publicada **Inglês**, com horários, sala, vagas e descrições. Ele pode ser executado novamente sem duplicar as aulas ou os horários já existentes.
+
+O script exige que a trilha **Inglês** (exatamente uma, publicada) e estas contas já existam no banco:
+
+- Professor voluntário: `professor.voluntario.demo.20261207@example.test`
+- Representante: `representante.demo.20261207@example.test`
+
+As aulas são publicadas diretamente para demonstração e não registram uma revisão formal. A agenda de janeiro e fevereiro de 2027 e o endereço da sala são fictícios; confirme local e horários antes de divulgar encontros reais.
